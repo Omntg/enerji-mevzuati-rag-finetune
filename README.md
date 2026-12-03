@@ -22,6 +22,17 @@ flowchart LR
 - [Arama ve üretim](src/chat_engine.py), Türkçe BERT embedding’leriyle ilgili parçaları bulur. Gemma 3 4B’ye mevzuat soru-cevapları üzerinde eğitilen LoRA adaptörü yüklenir.
 - [FastAPI](src/api.py), `POST /chat/stream` üzerinden yanıtı SSE olarak iletir. Akışın sonunda kaynak dosya, madde numarası, bölüm ve kaynak metin gelir. [React arayüzü](frontend/src/App.jsx) yanıtı ve ilgili maddeleri gösterir.
 
+## Yanıt çıktısı
+
+[API akışı](src/api.py) yanıtı iki tür veriyle iletir. React arayüzü önce gelen metin parçalarını birleştirir, ardından getirilen mevzuat parçalarını kaynaklar olarak gösterir.
+
+| Akış alanı | İçerik |
+| --- | --- |
+| `token` | Oluşturuldukça gönderilen yanıt metni parçası |
+| `sources` | Kaynak dosya, madde numarası, bölüm ve getirilen metin |
+
+Depoda kayıtlı bir sohbet oturumu bulunmuyor. [Eğitim not defteri](training/finetune_gemma_colab.ipynb) ve [ince ayar verisi](data.jsonl) ayrı olarak incelenebilir.
+
 ## Yerel çalıştırma
 
 Model dosyalarını indirebilen bir Python ortamı, Gemma modeline erişim, LoRA adaptörü ve Vite’ın desteklediği Node.js sürümü gerekir. Depoda Python bağımlılık dosyası bulunmadığı için arka uç paketlerini doğrudan yükleyin.
