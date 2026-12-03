@@ -1,8 +1,12 @@
 # Türkiye Enerji Mevzuatı Asistanı
 
-Türkiye enerji mevzuatı belgeleri üzerinde Türkçe soru-cevap sunan bir RAG uygulaması. Soru geldiğinde mevzuatın ilgili kısımlarını ChromaDB’den getirir. Gemma modeli bu bölümleri kullanarak yanıt üretir, React arayüzü de yanıtı ve dayanak belgeleri gösterir.
+| Başlık | Açıklama |
+| --- | --- |
+| **Projenin amacı** | Enerji mevzuatı sorularını ilgili belge ve madde metinleriyle birlikte yanıtlamak. |
+| **Ne yapar?** | PDF’leri indeksler, sorguyla ilgili parçaları getirir, yanıtı akış halinde sunar ve kaynakları listeler. |
+| **Kullanılan teknolojiler** | Python, FastAPI, PyMuPDF, ChromaDB, LangChain, Transformers, PEFT, Gemma 3 4B, React, Vite |
 
-## Nasıl çalışıyor?
+## Mimari
 
 ```mermaid
 flowchart LR
