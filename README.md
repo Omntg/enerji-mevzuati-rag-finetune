@@ -33,6 +33,13 @@ flowchart LR
 
 Depoda kayıtlı bir sohbet oturumu bulunmuyor. [Eğitim not defteri](training/finetune_gemma_colab.ipynb) ve [ince ayar verisi](data.jsonl) ayrı olarak incelenebilir.
 
+## Klasör yapısı
+
+- `src/` API, belge işleme ve model kodu
+- `frontend/` React arayüzü
+- `training/` ince ayar not defterleri
+- `scripts/` indeks ve belge tanılama betikleri. Repo kökünden `python -m scripts.check_chunk_integrity` ile belge parçalama denetimi çalıştırılabilir.
+
 ## Yerel çalıştırma
 
 Model dosyalarını indirebilen bir Python ortamı, Gemma modeline erişim, LoRA adaptörü ve Vite’ın desteklediği Node.js sürümü gerekir. Depoda Python bağımlılık dosyası bulunmadığı için arka uç paketlerini doğrudan yükleyin.
