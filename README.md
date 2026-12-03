@@ -1,147 +1,43 @@
-# 🇹🇷 Türkiye Enerji Mevzuatı RAG Chatbot
+# Türkiye Enerji Mevzuatı Asistanı
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Python](https://img.shields.io/badge/python-3.10%2B-blue)
-![React](https://img.shields.io/badge/react-18%2B-cyan)
-![Gemma](https://img.shields.io/badge/Model-Gemma%203%204B-orange)
+Türkiye enerji mevzuatı belgeleri üzerinde Türkçe soru-cevap sunan bir RAG uygulaması. Soru geldiğinde mevzuatın ilgili kısımlarını ChromaDB’den getirir. Gemma modeli bu bölümleri kullanarak yanıt üretir, React arayüzü de yanıtı ve dayanak belgeleri gösterir.
 
-Bu proje, **Türkiye Enerji Mevzuatı** (Kanunlar, Yönetmelikler, Tebliğler vb.) üzerine uzmanlaşmış, **RAG (Retrieval-Augmented Generation)** mimarisi kullanan yapay zeka destekli bir asistan uygulamasıdır. 
+## Nasıl çalışıyor?
 
-Kullanıcıların mevzuatla ilgili sorularını yanıtlar, yanıtlarını resmi belgelere dayandırır ve kaynak gösterir.
-
----
-
-## 🚀 Özellikler
-
-*   **RAG Mimarisi:** Sorulara ezbere değil, güncel PDF belgelerinden (ChromaDB vektör veritabanı) arama yaparak cevap verir.
-*   **Fine-Tuned Model:** Google **Gemma 3 4B** modeli, enerji mevzuatı soru-cevap çiftleriyle özel olarak eğitilmiştir (LoRA).
-*   **Streaming Yanıt:** ChatGPT benzeri, kelime kelime akan hızlı yanıt sistemi (SSE).
-*   **Modern Arayüz:** React, Tailwind CSS ve Framer Motion ile geliştirilmiş, şık ve kullanıcı dostu arayüz.
-*   **Kaynak Gösterimi:** Her cevabın altında, bilginin hangi kanunun kaçıncı maddesinden alındığını gösteren interaktif etiketler.
-*   **Akıllı Chunking:** PDF belgeleri madde madde (Article-based) bölünerek anlam bütünlüğü korunmuştur.
-
----
-
-## 🛠️ Teknoloji Yığını
-
-### Backend (Python)
-*   **FastAPI:** Yüksek performanslı asenkron API sunucusu.
-*   **LangChain:** RAG zinciri ve belge işleme.
-*   **ChromaDB:** Vektör veritabanı (Persistent mode).
-*   **Hugging Face Transformers & PEFT:** Model yükleme ve LoRA adaptör entegrasyonu.
-*   **PyMuPDF (fitz):** PDF metin çıkarma.
-
-### Frontend (React)
-*   **Vite:** Hızlı geliştirme ortamı.
-*   **Tailwind CSS v4:** Modern stil işlemleri.
-*   **Framer Motion:** Akıcı animasyonlar.
-*   **Lucide React:** İkon seti.
-
-### Model & Eğitim
-*   **Base Model:** `google/gemma-3-4b-it`
-*   **Embedding Model:** `emrecan/bert-base-turkish-cased-mean-nli-stsb-tr`
-*   **Eğitim Platformu:** Google Colab (L4 GPU)
-
----
-
-## 📦 Kurulum
-
-Projeyi yerel makinenizde çalıştırmak için aşağıdaki adımları izleyin.
-
-### Gereksinimler
-*   Python 3.10 veya üzeri
-*   Node.js 18 veya üzeri
-*   NVIDIA GPU (Önerilen: En az 6GB VRAM) - *CPU ile çalışabilir ama yavaştır.*
-
-### 1. Repoyu Klonlayın
-```bash
-git clone https://github.com/Omntg/enerji-mevzuati-rag-finetune.git
-cd enerji-mevzuati-rag-finetune
+```mermaid
+flowchart LR
+    A["Mevzuat PDF’leri"] --> B["Metin çıkarma ve madde bazında bölümleme"]
+    B --> C["Türkçe embedding ve ChromaDB"]
+    D["Kullanıcı sorusu"] --> E["İlgili maddeleri getir"]
+    C --> E
+    E --> F["Gemma 3 4B ve LoRA adaptörü"]
+    F --> G["Akan yanıt ve kaynaklar"]
 ```
 
-### 2. Backend Kurulumu
+- [Belge aktarımı](ingest_data.py) PDF’lerden PyMuPDF ile metin çıkarır. [Bölümleyici](src/text_splitter.py) mevzuat maddelerini ve bölüm bilgisini kaydeder, uzun metinleri belirlenen token sınırına göre parçalar.
+- [Arama ve üretim](src/chat_engine.py), Türkçe BERT embedding’leriyle ilgili parçaları bulur. Gemma 3 4B’ye mevzuat soru-cevapları üzerinde eğitilen LoRA adaptörü yüklenir.
+- [FastAPI](src/api.py), `POST /chat/stream` üzerinden yanıtı SSE olarak iletir. Akışın sonunda kaynak dosya, madde numarası, bölüm ve kaynak metin gelir. [React arayüzü](frontend/src/App.jsx) yanıtı ve ilgili maddeleri gösterir.
+
+## Yerel çalıştırma
+
+Model dosyalarını indirebilen bir Python ortamı, Gemma modeline erişim, LoRA adaptörü ve Vite’ın desteklediği Node.js sürümü gerekir. Depoda Python bağımlılık dosyası bulunmadığı için arka uç paketlerini doğrudan yükleyin.
+
 ```bash
-# Sanal ortam oluşturun
-python -m venv .venv
-
-# Sanal ortamı aktif edin (Windows)
-.venv\Scripts\activate
-# (Linux/Mac) source .venv/bin/activate
-
-# Bağımlılıkları yükleyin
-pip install -r requirements.txt
-# (Not: requirements.txt yoksa manuel kurulum gerekebilir, projede torch, fastapi, langchain vb. yüklü olmalı)
-```
-
-### 3. Veri Tabanını Oluşturma (Ingestion)
-PDF dosyalarınızı `ENERJI DATA` klasörüne atın ve scripti çalıştırın:
-```bash
+python -m pip install fastapi uvicorn torch transformers accelerate peft sentence-transformers chromadb pymupdf langchain-core langchain-community langchain-huggingface langchain-text-splitters
 python ingest_data.py
-```
-*Bu işlem PDF'leri okur, parçalar ve `chroma_db` klasörüne kaydeder.*
-
-### 4. Uygulamayı Başlatma
-
-**Terminal 1 (Backend):**
-```bash
-uvicorn src.api:app --host 127.0.0.1 --port 8000 --reload
+python -m uvicorn src.api:app --host 127.0.0.1 --port 8000
 ```
 
-**Terminal 2 (Frontend):**
+`ingest_data.py`, [ENERJI DATA](ENERJI%20DATA/) altındaki PDF’lerden yerel `chroma_db` indeksini oluşturur. Yanıt üretimi için eğitimden çıkan adaptörü repo kökünde `fine_tuned_models/gemma3-4b-lora-final/` dizinine yerleştirin.
+
+Ayrı bir terminalde ön yüzü başlatın ve Vite’ın gösterdiği yerel adresi açın. Depodaki kilit dosyasıyla Node.js 20.19 ve üzeri 20.x ya da 22.12 ve üzeri bir sürüm kullanın.
+
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Tarayıcıda `http://localhost:5173` adresine giderek kullanmaya başlayın.
+## İnce ayar
 
----
-
-## 🧠 Model Eğitimi (Fine-Tuning)
-
-Bu projede kullanılan model, ham Gemma 3 modeli değildir. Enerji mevzuatı üzerine özel olarak **SFT (Supervised Fine-Tuning)** tekniği ile eğitilmiştir.
-
-*   **Eğitim Kodları:** `training/finetune_gemma_colab.ipynb` dosyasında Google Colab üzerinde çalıştırılabilir not defterini bulabilirsiniz.
-*   **Veri Seti:** Mevzuat maddelerinden üretilen Soru-Cevap çiftleri (JSONL formatında).
-*   **Yöntem:** QLoRA (4-bit quantization + LoRA) kullanılarak L4 GPU üzerinde eğitilmiştir.
-
----
-
-## 📂 Proje Yapısı
-
-```
-enerji-mevzuati-chatbot/
-├── ENERJI DATA/          # Ham PDF dosyaları
-├── chroma_db/            # Vektör veritabanı (Embeddings)
-├── fine_tuned_models/    # Eğitilmiş LoRA adaptör dosyaları
-├── frontend/             # React arayüz kodları
-│   ├── src/
-│   └── ...
-├── src/                  # Backend kaynak kodları
-│   ├── api.py            # FastAPI sunucusu
-│   ├── chat_engine.py    # RAG ve LLM mantığı
-│   ├── rag_pipeline.py   # Embedding ve Veritabanı işlemleri
-│   ├── pdf_extractor.py  # PDF okuma modülü
-│   └── text_splitter.py  # Metin parçalama mantığı
-├── training/             # Eğitim not defterleri
-│   └── finetune_gemma_colab.ipynb
-├── ingest_data.py        # Veri yükleme scripti
-└── run_bot.py            # Terminal tabanlı test aracı
-```
-
----
-
-## ⚠️ Yasal Uyarı
-
-Bu yapay zeka asistanı bilgilendirme amaçlıdır. Ürettiği cevaplar %100 doğruluk garantisi taşımaz ve hukuki tavsiye yerine geçmez. Lütfen kritik kararlarınızda resmi mevzuat metinlerini ve hukuk danışmanlarını referans alınız.
-
----
-
-## 🤝 Katkıda Bulunma
-
-Pull request'ler kabul edilir. Büyük değişiklikler için önce tartışma (issue) açmanızı rica ederiz.
-
-## 📄 Lisans
-
-[MIT](LICENSE)
+[Colab not defteri](training/finetune_gemma_colab.ipynb), [data.jsonl](data.jsonl) içindeki soru-cevap çiftlerini kullanır. Gemma 3 4B, 4-bit kuantizasyon ve LoRA ile ince ayarlanır. Not defterindeki veri yolu Colab ortamına göre ayarlanır ve eğitim sonunda çıkan adaptör yerel API’ye taşınır.
