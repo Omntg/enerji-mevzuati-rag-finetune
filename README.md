@@ -24,6 +24,16 @@ Belge indeksleme toplu bir işlemdir. Soru geldiğinde API, indekslenmiş bölü
 - [Arama ve üretim](src/chat_engine.py) Türkçe BERT embedding’leriyle kaynakları bulur ve Gemma’ya bağlam olarak aktarır.
 - [FastAPI](src/api.py), `POST /chat/stream` uç noktasından metin parçalarını ve kaynakları [React arayüzüne](frontend/src/App.jsx) gönderir.
 
+## İndeks, eğitim ve sohbet ne zaman çalışır?
+
+| Aşama | Tetikleyici | Çıktı |
+| :--- | :--- | :--- |
+| Belge indeksleme | PDF seti hazırlandığında `ingest_data.py` çalıştırılır. | Kaynak dosya ve madde bilgisiyle aranabilir ChromaDB indeksi |
+| Modeli ince ayarlama | Colab eğitim not defteri soru-cevap verisiyle çalıştırılır. | Gemma’ya yüklenen LoRA adaptörü |
+| Soru yanıtlama | React arayüzü bir soru gönderir. | İlgili metin parçalarıyla hazırlanan yanıt ve akış sonunda gösterilen kaynaklar |
+
+İndeksleme, kaynak metni aranabilir kılar. İnce ayar, modelin soru-cevap davranışını şekillendirir. Kullanıcı sorusu geldiğinde bu iki hazırlık, tek API akışında bir araya gelir.
+
 ## Yanıt çıktısı
 
 [API akışı](src/api.py) yanıtı iki tür veriyle iletir. React arayüzü önce gelen metin parçalarını birleştirir, ardından getirilen mevzuat parçalarını kaynaklar olarak gösterir.
