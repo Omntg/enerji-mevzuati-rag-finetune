@@ -1,26 +1,28 @@
 # Türkiye Enerji Mevzuatı Asistanı
 
-| Başlık | Açıklama |
-| --- | --- |
-| **Projenin amacı** | Enerji mevzuatı sorularını ilgili belge ve madde metinleriyle birlikte yanıtlamak. |
-| **Ne yapar?** | PDF’leri indeksler, sorguyla ilgili parçaları getirir, yanıtı akış halinde sunar ve kaynakları listeler. |
-| **Kullanılan teknolojiler** | Python, FastAPI, PyMuPDF, ChromaDB, LangChain, Transformers, PEFT, Gemma 3 4B, React, Vite |
+Türkçe enerji mevzuatı sorularını ilgili PDF parçalarını getirerek yanıtlayan bir RAG uygulaması. Sohbet ekranı yanıt metnini akış halinde gösterir ve kullanılan dosya, madde ve bölüm bilgilerini ayrı sunar.
+
+**Teknolojiler** · Python · FastAPI · PyMuPDF · ChromaDB · LangChain · Gemma 3 4B · PEFT · React · Vite
 
 ## Mimari
 
 ```mermaid
 flowchart LR
-    A["Mevzuat PDF’leri"] --> B["Metin çıkarma ve madde bazında bölümleme"]
-    B --> C["Türkçe embedding ve ChromaDB"]
-    D["Kullanıcı sorusu"] --> E["İlgili maddeleri getir"]
-    C --> E
-    E --> F["Gemma 3 4B ve LoRA adaptörü"]
-    F --> G["Akan yanıt ve kaynaklar"]
+    pdf["Mevzuat PDF’leri"] --> chunk["Madde bazında bölümleme"]
+    chunk --> db[("ChromaDB")]
+    question["React · kullanıcı sorusu"] --> api["FastAPI · kaynak arama"]
+    db --> api
+    api --> model["Gemma 3 4B + LoRA"]
+    model --> result["SSE · yanıt ve kaynaklar"]
 ```
 
-- [Belge aktarımı](ingest_data.py) PDF’lerden PyMuPDF ile metin çıkarır. [Bölümleyici](src/text_splitter.py) mevzuat maddelerini ve bölüm bilgisini kaydeder, uzun metinleri belirlenen token sınırına göre parçalar.
-- [Arama ve üretim](src/chat_engine.py), Türkçe BERT embedding’leriyle ilgili parçaları bulur. Gemma 3 4B’ye mevzuat soru-cevapları üzerinde eğitilen LoRA adaptörü yüklenir.
-- [FastAPI](src/api.py), `POST /chat/stream` üzerinden yanıtı SSE olarak iletir. Akışın sonunda kaynak dosya, madde numarası, bölüm ve kaynak metin gelir. [React arayüzü](frontend/src/App.jsx) yanıtı ve ilgili maddeleri gösterir.
+Belge indeksleme toplu bir işlemdir. Soru geldiğinde API, indekslenmiş bölümlerden ilgili olanları seçer ve modelin yazdığı yanıtı akış halinde iletir. LoRA adaptörü ayrı bir Colab eğitiminde hazırlanır.
+
+### Kodda karşılığı
+
+- [Belge aktarımı](ingest_data.py) ve [madde bölümleyici](src/text_splitter.py) yerel indeksi hazırlar.
+- [Arama ve üretim](src/chat_engine.py) Türkçe BERT embedding’leriyle kaynakları bulur ve Gemma’ya bağlam olarak aktarır.
+- [FastAPI](src/api.py), `POST /chat/stream` uç noktasından metin parçalarını ve kaynakları [React arayüzüne](frontend/src/App.jsx) gönderir.
 
 ## Yanıt çıktısı
 
