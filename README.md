@@ -43,7 +43,21 @@ Belge indeksleme toplu bir işlemdir. Soru geldiğinde API, indekslenmiş bölü
 | `token` | Oluşturuldukça gönderilen yanıt metni parçası |
 | `sources` | Kaynak dosya, madde numarası, bölüm ve getirilen metin |
 
-Depoda kayıtlı bir sohbet oturumu bulunmuyor. [Eğitim not defteri](training/finetune_gemma_colab.ipynb) ve [ince ayar verisi](data.jsonl) ayrı olarak incelenebilir.
+[Eğitim not defteri](training/finetune_gemma_colab.ipynb) ve [ince ayar verisi](data.jsonl) ayrı olarak incelenebilir.
+
+## Ekran görüntüleri
+
+### Sohbet yanıtı ve kaynaklar
+
+Asistan, yanıtın altında getirilen mevzuat maddelerini gösterir. Demoda mevzuat kapsamı dışındaki hava durumu sorusuna, yanıtın verilen metinlerde bulunmadığını bildirir.
+
+[![Asistanın sohbet yanıtları ve altında görünen mevzuat madde numaraları](docs/screenshots/sohbet-ve-kaynaklar.png)](docs/screenshots/sohbet-ve-kaynaklar.png)
+
+### Asistanın açılış ekranı
+
+Sağda örnek sorular ve sohbet alanı, solda geliştirme sırasında açık olan mevzuat PDF’si ve API’nin başlangıç bilgileri yer alıyor.
+
+[![Örnek soruların yer aldığı açılış ekranı ve yanında açık olan mevzuat PDF’si](docs/screenshots/asistan-acilis-ekrani.png)](docs/screenshots/asistan-acilis-ekrani.png)
 
 ## Klasör yapısı
 
